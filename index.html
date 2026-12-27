@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>yoyo - Blooming Rose</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #050203;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #musicBtn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 999;
+    background: rgba(255, 51, 102, 0.25);
+    border: 1.5px solid #ffcf70;
+    color: #ffe6eb;
+    padding: 8px 14px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(255, 51, 102, 0.5);
+    backdrop-filter: blur(4px);
+    transition: 0.3s;
+  }
+  #musicBtn:active {
+    transform: scale(0.95);
+  }
+</style>
+</head>
+<body>
+
+<button id="musicBtn">🎵 تشغيل الأغنية</button>
+<audio id="bgMusic" loop preload="auto">
+  <source src="song.mp3" type="audio/mpeg">
+  <source src="song.m4a" type="audio/mp4">
+</audio>
+
+<canvas id="c"></canvas>
+
+<script>
+(function() {
+  // إعدادات الصوت
+  const audio = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+  let isPlaying = false;
+
+  function playAudio() {
+    if (isPlaying) return;
+    audio.play().then(() => {
+      isPlaying = true;
+      musicBtn.textContent = "🔊 إيقاف الأغنية";
+    }).catch(() => {});
+  }
+
+  musicBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (audio.paused) {
+      audio.play().then(() => {
+        isPlaying = true;
+        musicBtn.textContent = "🔊 إيقاف الأغنية";
+      });
+    } else {
+      audio.pause();
+      isPlaying = false;
+      musicBtn.textContent = "🎵 تشغيل الأغنية";
+    }
+  });
+
+  // محاولة التشغيل التلقائي وعند أول لمسة في أي مكان بالشاشة
+  window.addEventListener('load', playAudio);
+  document.addEventListener('click', playAudio, { once: true });
+  document.addEventListener('touchstart', playAudio, { once: true });
+
+  // إعدادات الرسم والأنميشن
+  const c = document.getElementById('c');
+  const x = c.getContext('2d');
+  let w = 0, h = 0, p = [], sp = [], fw = [], bp = [], em = [];
+  let st = 0, mi = 0, fc = 0, cel = 0, ci = 0, imgAlpha = 0;
+
+  // اسم الصورة
+  const IMG_SRC = "photo.jpg";
+  const img = new Image();
+  let imgLoaded = false;
+  img.onload = () => { imgLoaded = true; };
+  img.src = IMG_SRC;
+
+  const W = "yoyo";
+  const MSG = "حقق عليا يبطتي بجد المرة دي انا جيت عليكي اة بس بسبب ضغط الي كان عليا والله الموضوع بالنسبة ليا مش عادي انتي طيبة وانا بحبك بس عايزك تسمعي كلامي بس دة الي انا طالبة منك بجد اسف على طريقتي واسلوبي بس كنت مدايق بجد حقق عليا واانا اسف بس اسمعي كلامي بقا المرة الي جاية انا بحبك اوي اوي اوي اوي وشيلي من دماغك فكرة اني اشوف غيرك دي عشان اة اانا مدايق منك ومكنتش بتكلم ولو اتكلمت بتكون بطريقة وحشة بس مش هسيبك بردو وخلي بالك اديتك غمزة عند عربية مش عارف بقا انتي شفتيها ولا لا بس بجد حقق عليا من كلامي و اسلوبي وانا بحبك اوي اوي اوي اوي ومقدرش ابص لغيرك 😍❤️❤️❤️❤️❤️💓💞💞💓💗💗💓💞💞 .";
+
+  function nc() {
+    return W[(ci++) % W.length];
+  }
+
+  function init() {
+    w = c.width = window.innerWidth || document.documentElement.clientWidth || 360;
+    h = c.height = window.innerHeight || document.documentElement.clientHeight || 640;
+    if (w === 0 || h === 0) return;
+
+    p = []; sp = []; fw = []; bp = []; em = [];
+    st = 0; mi = 0; ci = 0; cel = 0;
+
+    const cx = w / 2;
+    const cy = h * 0.36;
+    const sc = Math.max(0.38, Math.min(w, h) / 760);
+
+    // 1. الساق المنحني
+    for (let t = 0; t <= 1; t += 0.012) {
+      let sx = cx + Math.sin(t * Math.PI) * 16 * sc;
+      let sy = cy + 40 * sc + t * 135 * sc;
+      p.push({
+        x: sx,
+        y: sy,
+        ch: nc(),
+        cl: `rgb(${35 + Math.random() * 25 | 0},${155 + Math.random() * 55 | 0},${55 + Math.random() * 25 | 0})`,
+        sz: Math.max(7, 10 * sc),
+        gl: false
+      });
+    }
+
+    // 2. أوراق الشجر
+    [-1, 1].forEach((dir, idx) => {
+      let by = cy + (85 + idx * 25) * sc;
+      let bx = cx + Math.sin((0.35 + idx * 0.2) * Math.PI) * 16 * sc;
+      for (let u = 0; u <= 1; u += 0.05) {
+        let lw = Math.sin(u * Math.PI) * 22 * sc;
+        for (let v = -1; v <= 1; v += 0.25) {
+          let lx = bx + dir * (u * 55 * sc) + v * lw * 0.35;
+          let ly = by - u * 20 * sc + v * lw;
+          let isVein = Math.abs(v) < 0.15;
+          p.push({
+            x: lx,
+            y: ly,
+            ch: nc(),
+            cl: isVein ? '#7aff99' : `rgb(${30 + Math.random() * 30 | 0},${140 + Math.random() * 60 | 0},${50 + Math.random() * 30 | 0})`,
+            sz: Math.max(6.5, (isVein ? 9 : 8) * sc),
+            gl: isVein
+          });
+        }
+      }
+    });
+
+    // 3. البتلات بنمط الحلزون الذهبي
+    const petals = 210;
+    for (let i = 0; i < petals; i++) {
+      let ratio = i / petals;
+      let angle = i * 2.39996;
+      let radius = Math.sqrt(ratio) * 102 * sc;
+
+      let r = Math.min(255, 150 + ratio * 105) | 0;
+      let g = Math.min(255, 10 + Math.pow(ratio, 2.2) * 110) | 0;
+      let b = Math.min(255, 40 + Math.pow(ratio, 1.8) * 120) | 0;
+      let cl = ratio > 0.88 ? '#ffcf87' : `rgb(${r},${g},${b})`;
+
+      for (let k = -1; k <= 1; k++) {
+        let subA = angle + k * 0.18;
+        let subR = radius + (k === 0 ? 3.5 * sc : 0);
+        p.push({
+          x: cx + Math.cos(subA) * subR,
+          y: cy + Math.sin(subA) * subR * 0.85 - (1 - ratio) * 12 * sc,
+          ch: nc(),
+          cl: cl,
+          sz: Math.max(6.5, (8 + ratio * 4.5) * sc),
+          gl: ratio > 0.75 || ratio < 0.15
+        });
+      }
+    }
+
+    // 4. الشرارات الذهبية
+    for (let i = 0; i < 80; i++) {
+      sp.push({
+        x: cx + (Math.random() - 0.5) * w * 0.9,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: -0.3 - Math.random() * 0.8,
+        ch: ['*', '.', '✦', '·'][Math.random() * 4 | 0]
+      });
+    }
+  }
+
+  function drawCircleImage(ctx, image, cx, cy, radius, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffcf70';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#ff3366';
+    ctx.shadowBlur = 18;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+
+    const aspect = image.width / image.height;
+    let drawW = radius * 2;
+    let drawH = radius * 2;
+    if (aspect > 1) {
+      drawW = drawH * aspect;
+    } else {
+      drawH = drawW / aspect;
+    }
+    ctx.drawImage(image, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+    ctx.restore();
+  }
+
+  function drawWrappedText(ctx, text, cx, startY, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let y = startY;
+    for (let n = 0; n < words.length; n++) {
+      let testLine = line + words[n] + ' ';
+      let metrics = ctx.measureText(testLine);
+      if (metrics.width > maxWidth && n > 0) {
+        ctx.fillText(line.trim(), cx, y);
+        line = words[n] + ' ';
+        y += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line.trim(), cx, y);
+  }
+
+  function boom(bx, by, cl) {
+    for (let i = 0; i < 36; i++) {
+      let a = Math.PI * 2 * i / 36;
+      let v = 1.5 + Math.random() * 4;
+      bp.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, cl: cl, a: 1, d: 0.018, sz: 2.5 });
+    }
+    const ejs = ['❤️', '💖', '💋', '😘', '💕'];
+    for (let i = 0; i < 5; i++) {
+      em.push({
+        x: bx + (Math.random() - 0.5) * 40,
+        y: by + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: -1.5 - Math.random() * 2.5,
+        e: ejs[Math.random() * 5 | 0],
+        sz: 22 + Math.random() * 10,
+        a: 1,
+        d: 0.008
+      });
+    }
+  }
+
+  function loop() {
+    fc++;
+    if (w === 0 || h === 0) {
+      init();
+      requestAnimationFrame(loop);
+      return;
+    }
+
+    x.fillStyle = 'rgba(5,2,3,0.28)';
+    x.fillRect(0, 0, w, h);
+
+    const sc = Math.max(0.38, Math.min(w, h) / 760);
+
+    if (imgLoaded) {
+      if (imgAlpha < 1) imgAlpha = Math.min(1, imgAlpha + 0.015);
+      const imgRadius = Math.max(38, Math.min(58, h * 0.085));
+      drawCircleImage(x, img, w / 2, imgRadius + 18, imgRadius, imgAlpha);
+    }
+
+    if (st < p.length) st += 18;
+
+    x.direction = 'ltr';
+    x.textAlign = 'start';
+    for (let i = 0; i < Math.min(st, p.length); i++) {
+      let q = p[i];
+      x.font = `bold ${q.sz}px Courier New`;
+      x.fillStyle = q.cl;
+      x.shadowColor = q.cl;
+      x.shadowBlur = q.gl ? 8 : 0;
+      x.fillText(q.ch, q.x, q.y);
+    }
+
+    const cy = h * 0.36;
+
+    if (st >= p.length * 0.85) {
+      x.font = `bold ${Math.max(20, 30 * sc)}px Courier New`;
+      x.textAlign = 'center';
+      x.fillStyle = '#ffcf70';
+      x.shadowColor = '#ff4d4d';
+      x.shadowBlur = 16;
+      x.fillText('yoyo', w / 2, cy + 170 * sc);
+    }
+
+    if (st >= p.length) {
+      if (mi < MSG.length) mi += 2;
+      const fontSize = Math.max(12.5, Math.min(17, w / 27));
+      x.font = `bold ${fontSize}px 'Segoe UI', Tahoma, Arial, sans-serif`;
+      x.textAlign = 'center';
+      x.direction = 'rtl';
+      x.fillStyle = '#ffe6eb';
+      x.shadowColor = '#ff3366';
+      x.shadowBlur = 8;
+
+      drawWrappedText(x, MSG.slice(0, mi), w / 2, cy + 200 * sc, w * 0.90, fontSize * 1.42);
+
+      if (mi >= MSG.length) {
+        if (!cel) {
+          cel = 1;
+          for (let k = 0; k < 4; k++) {
+            fw.push({
+              x: Math.random() * w * 0.8 + w * 0.1,
+              y: h,
+              ty: Math.random() * h * 0.35 + h * 0.08,
+              vy: -8,
+              cl: ['#ff2a6d', '#ffcf70', '#ff66b2', '#ffd700'][k]
+            });
+          }
+        }
+        if (fc % 35 === 0) {
+          fw.push({
+            x: Math.random() * w * 0.8 + w * 0.1,
+            y: h,
